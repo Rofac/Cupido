@@ -1,6 +1,8 @@
 /* Guarda el programa en el equipo: abre rápido y, sin internet, se puede mirar lo último que bajó.
    Al actualizar el programa, cambiar VERSION (así todos los equipos toman los archivos nuevos). */
-const VERSION = 'ropa-nube-1.0.0';
+const PREFIJO = 'ropa-nube-cupido-';   /* distinto en cada app: en rofac.github.io conviven varias */
+const VERSION = PREFIJO + '1.0.0b';
+const VIEJAS = ['ropa-nube-1.0.0'];   /* nombres de antes de usar PREFIJO */
 const ARCHIVOS = [
   'catalogo.html',
   'iconos/icono-180.png',
@@ -31,7 +33,7 @@ const ARCHIVOS = [
   'static/tienda.ico',
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && (k.startsWith(PREFIJO) || VIEJAS.includes(k)))  /* sólo borra lo suyo: no toca las otras apps */.map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
