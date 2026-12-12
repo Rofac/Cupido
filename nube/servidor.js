@@ -367,7 +367,7 @@
       if (d && d[k] !== undefined && d[k] !== null && d[k] !== '' && typeof d[k] !== 'object') det.push(`${k}: ${d[k]}`);
     registrarActividad(G.usuario, ACCIONES[nombre], det.join(' · '));
   }
-  const PERMITIDO_BLOQUEADO = new Set(['/api/legal/aceptar', '/api/logout', '/api/config', '/api/me/clave', '/api/ingreso']);
+  const PERMITIDO_BLOQUEADO = new Set(['/api/copia/hecha', '/api/copia/aviso', '/api/legal/aceptar', '/api/logout', '/api/config', '/api/me/clave', '/api/ingreso']);
   const LIBRES_LEGAL = new Set(['/api/logout', '/api/legal/aceptar', '/api/me/clave', '/api/ingreso']);
   const sinPermiso = () => ({ cuerpo: { error: 'No tenés permiso para esta sección. Pedíselo al administrador.' }, status: 403 });
 
@@ -419,6 +419,25 @@
     return q(sql + ' ORDER BY id DESC LIMIT 2000', p);
   }, { admin: true });
   R('POST', '/api/ingreso', 'ingreso', () => { registrarActividad(G.usuario, 'Ingresó al sistema', navigator.userAgent.includes('Mobile') ? 'celular' : 'computadora'); return { ok: true }; });
+
+  /* ---------------------------------------------------------------- recordatorio de copia de seguridad (cada 7 días) */
+  const fechaPrimera = () => { try { const r = q1('SELECT MIN(fecha) AS f FROM actividad'); return r && r.f ? String(r.f).slice(0, 10) : ''; } catch (e) { return ''; } };
+  R('GET', '/api/copia/estado', 'copia_estado', () => {
+    const c = getConfig(), ultima = c.copia_ultima || '', ref = ultima || fechaPrimera() || hoy();
+    const dias = Math.max(0, Math.round((new Date(hoy() + 'T12:00:00') - new Date(ref.slice(0, 10) + 'T12:00:00')) / 86400000));
+    return { ultima, dias, off: c.copia_aviso_off === '1', admin: G.rol === 'ADMIN' };
+  });
+  R('POST', '/api/copia/hecha', 'copia_hecha', () => {
+    run('INSERT OR REPLACE INTO config(clave, valor) VALUES (?, ?)', ['copia_ultima', hoy()]);
+    registrarActividad(G.usuario, 'Bajó una copia de seguridad de los datos');
+    return { ok: true };
+  });
+  R('POST', '/api/copia/aviso', 'copia_aviso', ({ d }) => {
+    const off = int(d.off) ? '1' : '0';
+    run('INSERT OR REPLACE INTO config(clave, valor) VALUES (?, ?)', ['copia_aviso_off', off]);
+    registrarActividad(G.usuario, off === '1' ? 'APAGÓ el recordatorio de copia de seguridad (aceptó que guardar copias es responsabilidad del negocio)' : 'Prendió el recordatorio de copia de seguridad');
+    return { ok: true };
+  }, { admin: true });
   R('POST', '/api/logout', 'logout', () => { N().hacer(() => registrarActividad(G.usuario, 'Salió del sistema')).catch(() => {}); return { ok: true }; }, { sinTx: true });
   const CFG_PUBLICA = ['nombre_consultorio', 'razon_social', 'cuit', 'domicilio', 'telefono', 'whatsapp', 'instagram', 'ticket_leyenda', 'catalogo_titulo',
     'catalogo_pie', 'sena_porcentaje', 'dias_apartado', 'stock_negativo', 'categorias_gasto', 'talles_letras', 'talles_numeros', 'talles_ninos', 'fiado_limite',

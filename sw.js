@@ -1,7 +1,7 @@
 /* Guarda el programa en el equipo: abre rápido y, sin internet, se puede mirar lo último que bajó.
    Al actualizar el programa, cambiar VERSION (así todos los equipos toman los archivos nuevos). */
 const PREFIJO = 'ropa-nube-cupido-';   /* distinto en cada app: en rofac.github.io conviven varias */
-const VERSION = PREFIJO + '1.0.0b';
+const VERSION = PREFIJO + '1.0.0b-copia';
 const VIEJAS = ['ropa-nube-1.0.0'];   /* nombres de antes de usar PREFIJO */
 const ARCHIVOS = [
   'catalogo.html',
@@ -13,6 +13,7 @@ const ARCHIVOS = [
   'lib/sql-wasm.js',
   'lib/sql-wasm.wasm',
   'manifest.json',
+  'nube/recordatorio.js',
   'nube/barras.js',
   'nube/config.js',
   'nube/ed25519.js',

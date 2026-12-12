@@ -110,6 +110,7 @@ P.config = async (main) => {
       <p class="muted" style="margin-top:0">Los datos están en la nube de la tienda y cada equipo tiene una copia. Igual conviene descargar una copia de vez en cuando (por ejemplo una vez por mes) y guardarla en un pendrive o en el mail. Las fotos de las prendas quedan en la nube.</p>
       <div class="inl"><button class="btn pri" id="cfCopia">${ico('bajar')} Descargar copia de la base de datos</button>
       ${ME.es_mail ? `<button class="btn" id="cfClave">${ico('llave')} Cambiar mi contraseña</button>` : ''}</div>
+      <div id="copiaInfo"></div>
       <div class="inl" style="margin-top:14px"><button class="btn" id="cfBorrarEq">${ico('trash')} Salir y borrar los datos de este equipo</button>
         <span class="muted">Usalo si este celular o computadora deja de usarse en la tienda. No se borra nada de la nube.</span></div></div>
     <div class="card"><h3>${ico('info')} Acerca de</h3><div class="acerca"><div class="acerca-logo">${esc(window.MARCA || 'RoFac')}</div>
